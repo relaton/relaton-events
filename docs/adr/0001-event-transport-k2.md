@@ -58,6 +58,24 @@ Sources: [K2 announcement][blog], [K2 docs][docs], [Produce][produce],
 
 ## Decision
 
+The diagram shows the data flow. The sections after it give the rules for
+each part.
+
+```mermaid
+flowchart LR
+  Deploy[Deploy-completion workflow] -->|POST /admin/events| Ingest[Ingest route]
+  Ingest -->|1. insert| D1[(D1 events log)]
+  Ingest -->|2. send batch| K2[[K2 stream]]
+  Cron[Cron dispatcher] -->|HTTP pull + ack| K2
+  Cron -->|read subscribers| D1
+  Cron --> SubDO[Subscriber DO<br/>delivery state + alarm]
+  SubDO -->|signed POST| Hook[Webhook endpoint]
+  Cron -->|forward batch| Hub[SSE hub DO]
+  Hub -->|text/event-stream| Client[SSE client]
+  Client -.->|Last-Event-ID replay| D1
+  D1 --> Feeds[Atom / JSON feeds]
+```
+
 ### 1. Producer: D1 first, then K2
 
 The ingest route (`POST /admin/events` in `src/index.ts`) keeps the D1 insert.
