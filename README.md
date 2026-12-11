@@ -32,6 +32,7 @@ clients fall out of it.
   (create first, then uncomment the binding with its id)
 - GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 - Dispatch trigger: Deploy-completion workflow in relaton-api-js
+- K2 transport design (issue #2): [ADR 0001](docs/adr/0001-event-transport-k2.md)
 
 ## Laws (binding)
 
