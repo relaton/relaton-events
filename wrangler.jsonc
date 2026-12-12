@@ -16,5 +16,11 @@
       "database_name": "events-relaton-org",
       "database_id": "fe95ff03-c853-4b02-87f3-5f812adc9a83"
     }
+  ],
+  "k2": [
+    {
+      "binding": "EVENTS",
+      "stream": "a7877f01b41143d2889521d940bc3b40"
+    }
   ]
 }
