@@ -2,6 +2,7 @@ import { isEventType, validatePayload, type EventRow, type EventType } from "./e
 import { dispatchEvents, retryPending } from "./deliver";
 import { atomFeed, jsonFeed } from "./feeds";
 import { sseStream } from "./stream";
+import { produceToK2 } from "./k2";
 import type { Env } from "./env";
 import asyncapiYaml from "../asyncapi.yaml";
 
@@ -113,8 +114,10 @@ export default {
         `SELECT * FROM events WHERE id > (SELECT COALESCE(MAX(id), 0) FROM events) - ?1 ORDER BY id`,
       ).bind(rows.length).all<EventRow>();
       const inserted = (results ?? []).slice(-rows.length);
-      // The whole dispatch is waitUntil-tracked: its own cursor inserts
-      // must survive the response, not just the per-subscriber attempts.
+      // The stream (relaton-events#2) and the whole dispatch are
+      // waitUntil-tracked: their writes must survive the response, not
+      // just the per-subscriber attempts.
+      ctx.waitUntil(produceToK2(env, inserted));
       ctx.waitUntil(dispatchEvents(env.DB, inserted, (p) => ctx.waitUntil(p)));
       return Response.json({ accepted: inserted.length, ids: inserted.map((e) => e.id) });
     }
